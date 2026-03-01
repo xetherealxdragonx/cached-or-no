@@ -1,65 +1,61 @@
-import Image from "next/image";
+'use client';
+
 import styles from "./page.module.css";
+import {SetStateAction, useEffect, useState} from "react";
 
 export default function Home() {
+    const [resourceList, setResourceList] = useState<any[]>([]);
+
+    const createScriptElement = (src: string) => {
+        const script = document.createElement("script");
+        script.src = src;
+        document.head.appendChild(script);
+    };
+
+    const getResources = async () => {
+        const resources = window.performance.getEntriesByType('resource');
+        const cachedResources: SetStateAction<any[]> = [];
+        resources.forEach(resource => {
+            const name = resource.name;
+            if(name.indexOf("jquery") >= 0 || name.indexOf("Cesium") >= 0) {
+                // @ts-ignore
+                const isCached = resource.transferSize === 0;
+                cachedResources.push({
+                    name: resource.name.substring(resource.name.lastIndexOf("/") + 1),
+                    isCached: isCached
+                })
+            }
+        });
+        resources.sort((a, b) => a.name.localeCompare(b.name));
+        setResourceList(cachedResources);
+    }
+
+    useEffect(() => {
+        createScriptElement("https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js" + "?v=" + new Date().getTime());
+    })
+
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+          <button onClick={getResources}>Get Resources</button>
+          { resourceList.length > 0 && (
+          <table width="100%">
+              <thead>
+              <tr>
+                  <th className="resourceName">Resource</th>
+                  <th className="cached">Cached</th>
+              </tr>
+              </thead>
+              <tbody>
+                  {resourceList.map((resource, index) => (
+                    <tr key={index}>
+                        <td>{resource.name}</td>
+                        <td>{resource.isCached ? 'Yes' : 'No'}</td>
+                    </tr>
+                  ))}
+              </tbody>
+          </table>
+        )}
       </main>
     </div>
   );

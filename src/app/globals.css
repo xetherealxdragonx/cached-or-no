@@ -40,3 +40,15 @@ a {
     color-scheme: dark;
   }
 }
+
+table {
+  height: 100%
+}
+
+th.resourceName {
+  width: 90%
+}
+
+th.cached {
+  width: 10%
+}
